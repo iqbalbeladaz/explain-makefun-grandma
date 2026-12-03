@@ -30,17 +30,22 @@ ENTRY = (
 # Gate: /output/entry.txt must be UTF-8 text of 1 to 280 characters,
 # not only white space, and a single line — the judge reads one
 # explanation, so a stray newline would break the entry. Refuse to
-# write anything that would fail it.
-assert 1 <= len(ENTRY.strip()) <= 280, "entry must be 1-280 characters"
-assert ENTRY.strip(), "entry must not be only white space"
-assert "\n" not in ENTRY and "\r" not in ENTRY, "entry must be one line"
+# write anything that would fail it. Validated up front so a bad edit
+# to ENTRY fails loudly instead of shipping a gate-failing entry.
+def validate(entry: str) -> str:
+    text = entry.strip()
+    assert 1 <= len(text) <= 280, "entry must be 1-280 characters"
+    assert text, "entry must not be only white space"
+    assert "\n" not in text and "\r" not in text, "entry must be one line"
+    return text
 
 
 def main() -> None:
+    entry = validate(ENTRY)
     out = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")) / "entry.txt"
     out.parent.mkdir(parents=True, exist_ok=True)
     # No trailing newline: the gate counts every character.
-    out.write_text(ENTRY, encoding="utf-8")
+    out.write_text(entry, encoding="utf-8")
 
 
 if __name__ == "__main__":
